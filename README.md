@@ -13,22 +13,21 @@ manifiesto antes de activar una imagen.
 
 Los `cuentin-<versión>.bin` solo sirven para **actualizar** un Cuentín que ya
 funciona. Para una placa nueva (Freenove FNK0104B A1B0 de fábrica) está la
-imagen completa de cada versión, que además lleva el cargador de arranque, la tabla de
-particiones y el selector de arranque:
+imagen completa de cada versión desde la 0.3.1, que además lleva el cargador de
+arranque, la tabla de particiones y el selector de arranque:
 
-| Archivo | Versión | Dirección | SHA-256 |
+| Versión | Archivo | Dirección | SHA-256 |
 |---|---|---|---|
-| `cuentin-0.3.1-completo.bin` | 0.3.1 | `0x0` | `ac33d41d84cb10d38d2bad1ff54b62fff3080b2060146ef3c83cb6540858f4db` |
-| `cuentin-0.3.0-completo.bin` | 0.3.0 | `0x0` | `3579c8ccab066e3af53158a9ce1d688053576d4c370c0faae14c0ccd4b728d58` |
-| `cuentin-0.2.0-completo.bin` | 0.2.0 | `0x0` | `13ab5e34a8626800e04b4c88439d2d1202f9f2adbabe2ad72248459b01f0c0ed` |
-| `cuentin-0.1.1-completo.bin` | 0.1.1 | `0x0` | `2e1cc7008a3302ace6226c081c349aa2f09c4e28ca453af20dff6f26425f113a` |
+| 0.3.1 | `cuentin-0.3.1-completo.bin` | `0x0` | `ac33d41d84cb10d38d2bad1ff54b62fff3080b2060146ef3c83cb6540858f4db` |
 
-Contenido (generado con esptool 4.9.0 a partir de Arduino-ESP32 2.0.17, el que
-usa `espressif32@6.12.0`): `bootloader_qio_80m.elf` convertido en modo DIO,
-80 MHz y 16 MB en `0x0`, `default_16MB.csv` en `0x8000`, `boot_app0.bin` en
-`0xe000` y la aplicación de esa versión (`cuentin-<versión>.bin`) en `0x10000`.
-Todas las versiones publicadas usan la misma configuración de placa y
-particiones, así que solo cambia la aplicación. Lo normal es instalar la última.
+Contenido: `npm run publish-firmware` junta con `esptool merge_bin` (esptool
+4.9.0, el que trae PlatformIO, con `--flash_mode keep --flash_freq keep
+--flash_size keep`) lo que compila PlatformIO con `espressif32@6.12.0`
+(Arduino-ESP32 2.0.17): `bootloader.bin` (DIO, 80 MHz, 16 MB) en `0x0`,
+`partitions.bin` (`default_16MB.csv`) en `0x8000`, `boot_app0.bin` en `0xe000` y
+la aplicación en `0x10000`, que es el mismo archivo que `cuentin-<versión>.bin`.
+Todas las versiones usan la misma configuración de placa y particiones, así que
+solo cambia la aplicación. Lo normal es instalar la última.
 
 Pasos, con Chrome o Edge y un cable USB-C de datos:
 
