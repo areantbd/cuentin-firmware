@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instalar Cuentín</title>
+<meta name="description" content="Guía para poner en marcha un Cuentín nuevo e instalar su firmware desde el navegador.">
+<style>
+  :root {
+    --fondo: #FFF9E9;
+    --tarjeta: #FFFFFF;
+    --tinta: #09234B;
+    --suave: #4B5B73;
+    --acento: #08A89D;
+    --acento-oscuro: #087F78;
+    --acento-suave: #C8F3EC;
+    --borde: #E6DECB;
+    --codigo: #F3EEDF;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --fondo: #0D1626;
+      --tarjeta: #14203A;
+      --tinta: #EEF2F8;
+      --suave: #A9B6CA;
+      --acento: #2CC2B6;
+      --acento-oscuro: #1FA197;
+      --acento-suave: #12403F;
+      --borde: #26345A;
+      --codigo: #1B2945;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--fondo);
+    color: var(--tinta);
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1 { font-size: 2.2rem; margin: 0 0 8px; }
+  h2 {
+    font-size: 1.35rem;
+    margin: 40px 0 12px;
+    padding-top: 16px;
+    border-top: 1px solid var(--borde);
+  }
+  a { color: var(--acento-oscuro); }
+  @media (prefers-color-scheme: dark) { a { color: var(--acento); } }
+  code, pre { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 0.9em; }
+  code { background: var(--codigo); padding: 1px 5px; border-radius: 5px; overflow-wrap: anywhere; }
+  pre { background: var(--codigo); padding: 12px 14px; border-radius: 10px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  table { width: 100%; border-collapse: collapse; display: block; overflow-x: auto; font-size: 0.92rem; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--borde); vertical-align: top; }
+  th { color: var(--suave); font-weight: 600; }
+  details {
+    background: var(--tarjeta);
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin: 16px 0;
+  }
+  summary { cursor: pointer; font-weight: 600; }
+  .instalar {
+    background: var(--tarjeta);
+    border: 2px solid var(--acento);
+    border-radius: 14px;
+    padding: 20px;
+    margin: 16px 0 20px;
+    text-align: center;
+  }
+  .instalar button {
+    font: inherit;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #fff;
+    background: var(--acento);
+    border: 0;
+    border-radius: 12px;
+    padding: 14px 28px;
+    min-height: 52px;
+    cursor: pointer;
+  }
+  .instalar button:hover { background: var(--acento-oscuro); }
+  .instalar .version { color: var(--suave); margin: 10px 0 0; font-size: 0.95rem; }
+  .instalar .aviso { display: block; background: var(--acento-suave); border-radius: 10px; padding: 10px 12px; }
+  .error { background: var(--acento-suave); border-radius: 10px; padding: 12px 14px; }
+</style>
+</head>
+<body>
+<main id="guia">
+  <h1>Cuentín</h1>
+  <p>Cargando la guía…</p>
+</main>
+<script type="module" src="https://cdn.jsdelivr.net/npm/esp-web-tools@10.5.2/dist/web/install-button.js"></script>
+<script type="module">
+import { marked } from "https://cdn.jsdelivr.net/npm/marked@18.2.0/lib/marked.esm.js";
+
+// La guía es el README del repositorio: aquí solo se le añade el botón de
+// instalación en el paso 1, en el lugar del comentario <!-- instalar -->.
+const botonInstalar = `
+<div class="instalar">
+  <esp-web-install-button manifest="instalar.json">
+    <button slot="activate">Instalar Cuentín</button>
+    <span slot="unsupported" class="aviso">Este navegador no puede instalar Cuentín. Abre esta página en Chrome o Edge en un ordenador.</span>
+    <span slot="not-allowed" class="aviso">La instalación necesita abrir esta página por https.</span>
+  </esp-web-install-button>
+  <p class="version" id="version-instalar"></p>
+</div>`;
+
+// Mismos anclajes que GitHub: minúsculas, sin signos y espacios por guiones.
+const anclaje = (texto) => texto.trim().toLowerCase()
+  .replace(/[^\p{L}\p{N}\s-]/gu, "").replace(/\s/g, "-");
+
+const guia = document.getElementById("guia");
+try {
+  const respuesta = await fetch("README.md", { cache: "no-cache" });
+  if (!respuesta.ok) throw new Error(`README.md: ${respuesta.status}`);
+  const texto = (await respuesta.text()).replace("<!-- instalar -->", botonInstalar);
+  guia.innerHTML = marked.parse(texto);
+  for (const titulo of guia.querySelectorAll("h1, h2, h3")) titulo.id = anclaje(titulo.textContent);
+  if (location.hash) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
+} catch (error) {
+  guia.innerHTML = `<h1>Cuentín</h1><p class="error">No se ha podido cargar la guía (${error.message}).
+    Léela en <a href="https://github.com/areantbd/cuentin-firmware#readme">GitHub</a>.</p>`;
+}
+
+try {
+  const instalar = await (await fetch("instalar.json", { cache: "no-cache" })).json();
+  const version = document.getElementById("version-instalar");
+  if (version) version.textContent = `Instala la versión ${instalar.version}.`;
+} catch {
+  // Sin versión a la vista: el botón sigue funcionando.
+}
+</script>
+</body>
+</html>

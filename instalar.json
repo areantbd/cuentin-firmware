@@ -1,0 +1,16 @@
+{
+  "name": "Cuentín",
+  "version": "0.3.1",
+  "new_install_improv_wait_time": 0,
+  "builds": [
+    {
+      "chipFamily": "ESP32-S3",
+      "parts": [
+        {
+          "path": "cuentin-0.3.1-completo.bin",
+          "offset": 0
+        }
+      ]
+    }
+  ]
+}
